@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculador de Envíos Flex — Logística</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600&family=JetBrains+Mono&display=swap');
+    
+    body {
+      font-family: 'Plus Jakarta Sans', 'SF Pro Display', sans-serif;
+      background-color: #F7F6F3;
+      color: #111111;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-serif-editorial {
+      font-family: 'Instrument Serif', serif;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .font-mono-meta {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Animación de entrada suave */
+    .fade-in-entry {
+      opacity: 0;
+      transform: translateY(12px);
+      animation: cubicBezierEntry 600ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes cubicBezierEntry {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen py-24 px-6 md:px-12 selection:bg-[#E1F3FE]">
+
+  <main class="max-w-4xl mx-auto fade-in-entry">
+    
+    <header class="mb-16 border-b border-[#EAEAEA] pb-8">
+      <div class="flex items-center space-x-3 mb-3">
+        <span class="text-xs tracking-[0.05em] uppercase font-mono-meta px-2 py-0.5 rounded-full bg-[#EDF3EC] text-[#346538]">
+          Operaciones v1.0
+        </span>
+        <span class="text-xs tracking-[0.05em] uppercase font-mono-meta text-[#787774]">
+          Mercado Libre Flex
+        </span>
+      </div>
+      <h1 class="text-5xl md:text-6xl font-serif-editorial text-[#111111] mb-4">
+        Calculador de Costos de Envío
+      </h1>
+      <p class="text-[#787774] text-sm max-w-xl leading-relaxed">
+        Optimice el margen de ganancia de sus publicaciones evaluando las tarifas de entrega rápida en el día, las retenciones de la plataforma y el costo real de mensajería.
+      </p>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+      
+      <section class="md:col-span-2 bg-white border border-[#EAEAEA] rounded-xl p-8 space-y-6">
+        <h2 class="text-xs font-mono-meta uppercase tracking-wider text-[#787774] mb-2">
+          Parámetros de la Publicación
+        </h2>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div>
+            <label class="block text-xs font-medium text-[#111111] mb-2 uppercase tracking-wide">
+              Precio de Venta ($)
+            </label>
+            <input 
+              type="number" 
+              id="productPrice" 
+              placeholder="0.00" 
+              class="w-full bg-[#FBFBFA] border border-[#EAEAEA] rounded-md px-4 py-2.5 text-sm focus:outline-none focus:border-[#787774] font-mono-meta"
+            >
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-[#111111] mb-2 uppercase tracking-wide">
+              Zona de Cobertura Flex
+            </label>
+            <select 
+              id="flexZone" 
+              class="w-full bg-[#FBFBFA] border border-[#EAEAEA] rounded-md px-4 py-2.5 text-sm focus:outline-none focus:border-[#787774]"
+            >
+              <option value="0">Seleccionar zona...</option>
+              <option value="local">Zona Local / Cercana</option>
+              <option value="interurbana">Zona Interurbana / Extendida</option>
+              <option value="custom">Tarifa Personalizada</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
+          <div id="customTariffWrapper" class="hidden">
+            <label class="block text-xs font-medium text-[#111111] mb-2 uppercase tracking-wide">
+              Tarifa que paga el comprador ($)
+            </label>
+            <input 
+              type="number" 
+              id="customFlexTariff" 
+              placeholder="Monto exacto ML" 
+              class="w-full bg-[#FBFBFA] border border-[#EAEAEA] rounded-md px-4 py-2.5 text-sm focus:outline-none focus:border-[#787774] font-mono-meta"
+            >
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-[#111111] mb-2 uppercase tracking-wide">
+              Costo Real de Mensajería ($)
+            </label>
+            <input 
+              type="number" 
+              id="driverCost" 
+              placeholder="Lo que cobra el transportista" 
+              class="w-full bg-[#FBFBFA] border border-[#EAEAEA] rounded-md px-4 py-2.5 text-sm focus:outline-none focus:border-[#787774] font-mono-meta"
+            >
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-[#EAEAEA] space-y-3">
+          <label class="flex items-start space-x-3 cursor-pointer">
+            <input 
+              type="checkbox" 
+              id="isFreeShipping" 
+              class="mt-1 accent-[#111111] h-4 w-4 rounded border-[#EAEAEA]"
+            >
+            <div class="text-sm">
+              <p class="font-medium text-[#111111]">Ofrece Envío Gratis en esta publicación</p>
+              <p class="text-[#787774] text-xs">Mercado Libre cofinancia un porcentaje según su reputación.</p>
+            </div>
+          </label>
+
+          <div id="reputationDiscountWrapper" class="hidden pl-7 pt-2">
+            <label class="block text-xs font-medium text-[#111111] mb-2 uppercase tracking-wide">
+              Subsidio de Mercado Libre por Reputación
+            </label>
+            <select 
+              id="mlSubsidio" 
+              class="w-full sm:w-2/3 bg-[#FBFBFA] border border-[#EAEAEA] rounded-md px-4 py-2.5 text-sm focus:outline-none focus:border-[#787774]"
+            >
+              <option value="0.50">50% (Reputación Verde / MercadoLíder)</option>
+              <option value="0.40">40% (Reputación Amarilla)</option>
+              <option value="0.00">0% (Sin subsidio / Reputación Roja)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-4">
+          <button 
+            onclick="calcularMetricas()" 
+            class="w-full md:w-auto bg-[#111111] text-white text-xs uppercase tracking-widest font-medium px-8 py-3 rounded-md hover:bg-[#333333] active:scale-[0.98] transition-all duration-200"
+          >
+            Calcular Rendimiento
+          </button>
+        </div>
+      </section>
+
+      <section class="bg-[#FFFFFF] border border-[#EAEAEA] rounded-xl p-6 space-y-6">
+        <div>
+          <h2 class="text-xs font-mono-meta uppercase tracking-wider text-[#787774] mb-4">
+            Balance Logístico
+          </h2>
+          <div class="py-4 border-b border-[#EAEAEA]">
+            <span class="text-xs uppercase text-[#787774] block mb-1">Aporte de ML / Comprador</span>
+            <div class="text-2xl font-mono-meta text-[#111111]" id="resIngresoFlex">$0.00</div>
+          </div>
+          <div class="py-4 border-b border-[#EAEAEA]">
+            <span class="text-xs uppercase text-[#787774] block mb-1">Costo Neto para Tienda</span>
+            <div class="text-2xl font-mono-meta text-[#111111]" id="resCostoNeto">$0.00</div>
+          </div>
+          <div class="py-4">
+            <span class="text-xs uppercase text-[#787774] block mb-1">Impacto en Margen</span>
+            <div id="impactBadge" class="inline-block mt-1 text-xs font-mono-meta uppercase tracking-wider px-3 py-1 rounded-full bg-[#FBF3DB] text-[#956400]">
+              Esperando datos
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <section id="detailedAnalysis" class="hidden mt-8 bg-[#FBFBFA] border border-[#EAEAEA] rounded-xl p-8 fade-in-entry">
+      <h3 class="text-xs font-mono-meta uppercase tracking-wider text-[#787774] mb-6">
+        Desglose de la Operación
+      </h3>
+      
+      <div class="space-y-3 text-sm">
+        <div class="flex justify-between py-2 border-b border-[#EAEAEA]">
+          <span class="text-[#787774]">Monto reconocido por Mercado Libre:</span>
+          <span class="font-mono-meta text-[#111111]" id="breakdownMLRecognized">$0.00</span>
+        </div>
+        <div class="flex justify-between py-2 border-b border-[#EAEAEA]">
+          <span class="text-[#787774]">Retención impositiva estimada s/ envío (IVA/IIBB):</span>
+          <span class="font-mono-meta text-[#9F2F2D]" id="breakdownTax">$0.00</span>
+        </div>
+        <div class="flex justify-between py-2 border-b border-[#EAEAEA]">
+          <span class="text-[#787774]">Pago efectivo al transportista por reparto:</span>
+          <span class="font-mono-meta text-[#111111]" id="breakdownDriver">$0.00</span>
+        </div>
+        <div class="flex justify-between py-4 text-base font-medium text-[#111111]">
+          <span>Resultado Neto de Logística:</span>
+          <span class="font-mono-meta" id="breakdownFinalBalance">$0.00</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mt-16 text-center border-t border-[#EAEAEA] pt-6">
+      <p class="text-xs font-mono-meta text-[#787774]">
+        Fórmula adaptada a normativas de retenciones y topes de subsidio vigentes para canales e-commerce.
+      </p>
+    </footer>
+
+  </main>
+
+  <script>
+    // Manejo dinámico de campos condicionales
+    const zoneSelect = document.getElementById('flexZone');
+    const customTariffWrapper = document.getElementById('customTariffWrapper');
+    const isFreeShippingCheck = document.getElementById('isFreeShipping');
+    const reputationDiscountWrapper = document.getElementById('reputationDiscountWrapper');
+
+    zoneSelect.addEventListener('change', () => {
+      if (zoneSelect.value === 'custom') {
+        customTariffWrapper.classList.remove('hidden');
+      } else {
+        customTariffWrapper.classList.add('hidden');
+      }
+    });
+
+    isFreeShippingCheck.addEventListener('change', () => {
+      if (isFreeShippingCheck.checked) {
+        reputationDiscountWrapper.classList.remove('hidden');
+      } else {
+        reputationDiscountWrapper.classList.add('hidden');
+      }
+    });
+
+    // Lógica del cálculo
+    function calcularMetricas() {
+      const price = parseFloat(document.getElementById('productPrice').value) || 0;
+      const zone = zoneSelect.value;
+      const driverCost = parseFloat(document.getElementById('driverCost').value) || 0;
+      const isFreeShipping = isFreeShippingCheck.checked;
+      const subsidioMl = parseFloat(document.getElementById('mlSubsidio').value) || 0;
+
+      if (!zone || zone === '0') {
+        alert('Por favor, defina una zona de cobertura.');
+        return;
+      }
+
+      // 1. Determinar cuánto paga el comprador o cuánto asigna ML teóricamente por la zona
+      let tarifaBrutaFlex = 0;
+      if (zone === 'local') tarifaBrutaFlex = 1200; // Valores base ejemplo modificables
+      if (zone === 'interurbana') tarifaBrutaFlex = 1800;
+      if (zone === 'custom') {
+        tarifaBrutaFlex = parseFloat(document.getElementById('customFlexTariff').value) || 0;
+      }
+
+      // 2. Calcular el ingreso real que percibe la tienda por el envío
+      let ingresoPorEnvio = 0;
+      if (isFreeShipping) {
+        // Si es gratis, ML te deposita el subsidio sobre el valor de la tarifa Flex
+        ingresoPorEnvio = tarifaBrutaFlex * subsidioMl;
+      } else {
+        // Si lo paga el comprador, te ingresa la tarifa completa (menos comisiones/impuestos que calcula abajo)
+        ingresoPorEnvio = tarifaBrutaFlex;
+      }
+
+      // 3. Estimación de impacto impositivo (Aprox. 10.5% a 21% sobre transacciones de envío en ML si aplica)
+      const retencionImpuestos = ingresoPorEnvio * 0.15; 
+
+      // 4. Balance Neto de la logística del envío
+      // Cuánto te entra - Cuánto te retienen - Cuánto le pagas al repartidor
+      const balanceLogistica = ingresoPorEnvio - retencionImpuestos - driverCost;
+      
+      // Costo real final que terminó saliendo de tu bolsillo para concretar el envío
+      const costoNetoTienda = driverCost - (ingresoPorEnvio - retencionImpuestos);
+
+      // Renderizar resultados en pantalla
+      document.getElementById('resIngresoFlex').innerText = `$ ${ingresoPorEnvio.toFixed(2)}`;
+      document.getElementById('resCostoNeto').innerText = `$ ${costoNetoTienda.toFixed(2)}`;
+      
+      // Actualizar desglose detallado
+      document.getElementById('breakdownMLRecognized').innerText = `$ ${ingresoPorEnvio.toFixed(2)}`;
+      document.getElementById('breakdownTax').innerText = `$ ${retencionImpuestos.toFixed(2)}`;
+      document.getElementById('breakdownDriver').innerText = `$ ${driverCost.toFixed(2)}`;
+      document.getElementById('breakdownFinalBalance').innerText = `$ ${balanceLogistica.toFixed(2)}`;
+
+      // Quitar clases ocultas del desglose
+      document.getElementById('detailedAnalysis').classList.remove('hidden');
+
+      // Actualizar el Badge de Impacto con lógica visual premium del protocolo
+      const badge = document.getElementById('impactBadge');
+      if (balanceLogistica >= 0) {
+        badge.innerText = "Superávit Logístico";
+        badge.className = "inline-block mt-1 text-xs font-mono-meta uppercase tracking-wider px-3 py-1 rounded-full bg-[#EDF3EC] text-[#346538]";
+      } else if (balanceLogistica < 0 && Math.abs(balanceLogistica) < (price * 0.15)) {
+        badge.innerText = "Costo Absorbible";
+        badge.className = "inline-block mt-1 text-xs font-mono-meta uppercase tracking-wider px-3 py-1 rounded-full bg-[#E1F3FE] text-[#1F6C9F]";
+      } else {
+        badge.innerText = "Alerta: Alto Impacto";
+        badge.className = "inline-block mt-1 text-xs font-mono-meta uppercase tracking-wider px-3 py-1 rounded-full bg-[#FDEBEC] text-[#9F2F2D]";
+      }
+    }
+  </script>
+</body>
+</html>
